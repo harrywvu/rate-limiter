@@ -17,7 +17,9 @@ type RateLimiter struct {
 
 const (
 	maxCapacity = 5.0
-	refillRate  = float64(1) / 12
+
+	// 1 token every 12 seconds
+	refillRate = float64(1) / 12
 )
 
 type TokenBucket struct {
@@ -38,7 +40,10 @@ func (rl *RateLimiter) Allow(clientIP string) bool {
 	rl.mu.Lock()
 	value, ok := rl.clients[clientIP]
 	if !ok {
+		// explicitly fill the token bucket
 		value = &TokenBucket{}
+		value.timeLastCheck = time.Now()
+		value.tokensLastCheck = maxCapacity
 		rl.clients[clientIP] = value
 	}
 	rl.mu.Unlock()
